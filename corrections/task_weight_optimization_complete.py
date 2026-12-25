@@ -1215,10 +1215,7 @@ class TaskWeightExperiment:
 
                 for j, (task, title) in enumerate(zip(tasks, task_titles)):
                     # Get the correct subplot
-                    if len(methods_to_plot) > 1:
-                        ax = axes[i, j]
-                    else:
-                        ax = axes[j]
+                    ax = axes[i, j]
 
                     # Plot this seed's weights for this task
                     weights = weight_history[task]

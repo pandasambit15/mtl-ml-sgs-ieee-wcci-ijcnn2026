@@ -60,6 +60,6 @@ python train_q3_staged.py --config config.yaml --seed 42 --select coef --out run
 | File | Content |
 |---|---|
 | `train_ricoef.py`, `train_q3_staged.py` | The two corrected trainings |
-| `task_weight_optimization_*.py`, `experiment_utils.py` | Original drivers and data loading, which the two scripts use. The only change is that the `verbose` argument of the scheduler, which recent PyTorch versions no longer accept, is left out |
+| `task_weight_optimization_*.py`, `experiment_utils.py` | Original drivers and data loading, which the two scripts use. Two changes, neither of which affects training: the `verbose` argument of the scheduler, which recent PyTorch versions no longer accept, is left out, and the plot of the task weights also works for a single weighting |
 | `archived_names.py` | Lets the drivers find the network modules in `src/ml_sgs` under their original file names |
 | `config.yaml` | Settings used for the networks |

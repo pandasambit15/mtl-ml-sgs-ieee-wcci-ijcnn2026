@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation of Q1–Q4: they are four network configurations trained on all samples, not models for
   four stability quadrants.
 - Parameter counts in `docs/architecture.md` and in the model tests.
+- `pip install -e .`, which stopped because of a wrong build backend.
+- The plot of the task weights when a single weighting is trained.
 
 ---
 

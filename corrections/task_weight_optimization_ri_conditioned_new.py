@@ -907,10 +907,7 @@ class TaskWeightExperimentRiConditioned:
                 weight_history = self.results[method][seed_key]['weight_history']
 
                 for j, (task, title) in enumerate(zip(tasks, task_titles)):
-                    if len(methods_to_plot) > 1:
-                        ax = axes[i, j]
-                    else:
-                        ax = axes[j]
+                    ax = axes[i, j]
 
                     weights = weight_history[task]
                     ax.plot(weights, label=seed_key, linewidth=2, alpha=0.7)
