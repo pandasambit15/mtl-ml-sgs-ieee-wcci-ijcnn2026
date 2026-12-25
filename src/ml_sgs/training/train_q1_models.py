@@ -7,6 +7,9 @@ Key difference from Ri-conditioned baseline:
 - Regime head NOW also receives Richardson number as input
 - Architecture matches train_*.py exactly
 
+Note: the Ri-conditioned design (models/ri_conditioned.py) also feeds the predicted Ri to the
+      regime head, so the two designs are the same. See CORRECTIONS.md.
+
 Q1 Hypothesis: Conditioning regime classification on predicted Ri will help
                the model learn better representations, even if Ri prediction
                contains errors that cascade to downstream tasks.

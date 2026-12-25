@@ -11,6 +11,11 @@
 
 ---
 
+> **Correction (December 2026).** The paper describes two of its configurations incorrectly. **Q1** is a second training of the
+> Ri-conditioned design, not a separate design, and **Q3** was not trained in stages. One row of Table II and several
+> training settings are also wrong. The scores stand, but some conclusions drawn from them do not. See
+> [CORRECTIONS.md](CORRECTIONS.md). The corrected designs are in [corrections/](corrections/README.md).
+
 A research framework accompanying the paper:
 
 > **Panda, S.K., Jones, T., Shahzad, M., Lawrence, B. & Ellis, A.-L. (2026).**
@@ -21,13 +26,16 @@ A research framework accompanying the paper:
 The framework trains and evaluates machine learning models that predict
 **SGS eddy viscosity and diffusivity coefficients** from resolved-scale
 flow variables in the Met Office NERC Cloud model (MONC)([Met Office](https://github.com/MetOffice/monc) . [EPCCed](https://github.com/EPCCed/monc)),
-comparing three **physics integration strategies**:
+comparing the following **physics integration strategies**:
 
 | Strategy | Description |
 |---|---|
 | **Baseline** | Standard multi-task MLP with no explicit physics inductive bias |
-| **Ri-conditioned** | Cascade conditioning: predict Richardson number first, then feed it into coefficient heads |
-| **Q1–Q4** | Train separate models per stability quadrant; route at inference time |
+| **Ri-conditioned** | Predict the Richardson number first, then feed it into the coefficient heads and the regime head |
+| **Q1** | The Ri-conditioned design, trained a second time (see [CORRECTIONS.md](CORRECTIONS.md)) |
+| **Q2** | Cascade: the predicted Richardson number feeds the regime head, and the predicted regime feeds the coefficient heads |
+| **Q3** | The layers of Q2 with a different training procedure (see [CORRECTIONS.md](CORRECTIONS.md)) |
+| **Q4** | Coefficient heads only, without auxiliary tasks |
 
 Each strategy is implemented for three backbone architectures: **MLP**, **ResMLP**, and **TabTransformer**.
 
@@ -92,7 +100,7 @@ ml-sgs-turbulence/
 │       ├── inference/
 │       │   ├── __init__.py
 │       │   ├── engine.py               # UnifiedInferenceEngine
-│       │   ├── q1q4_engine.py          # Q1–Q4 routing engine
+│       │   ├── q1q4_engine.py          # Q1–Q4 inference engine
 │       │   └── constrained.py         # Physics-constrained inference
 │       └── evaluation/
 │           ├── __init__.py
@@ -120,6 +128,8 @@ ml-sgs-turbulence/
 ├── pyproject.toml
 ├── requirements.txt
 ├── CHANGELOG.md
+├── CORRECTIONS.md
+├── corrections/                       # Ri-coef and staged Q3: training scripts and scores
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
@@ -230,7 +240,7 @@ python -m ml_sgs.training.train_ri_conditioned \
     --output-dir models/ri_conditioned/ \
     --arch mlp
 
-# Quadrant models (run in parallel)
+# Q1–Q4 configurations (run in parallel)
 for q in 1 2 3 4; do
     python -m ml_sgs.training.train_q${q}_models \
         --data-dir processed_data/ \

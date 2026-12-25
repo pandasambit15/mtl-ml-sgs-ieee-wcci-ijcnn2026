@@ -10,13 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- _Nothing yet._
+- **`CORRECTIONS.md`**: corrections to the IJCNN 2026 paper (Q1, Q3, Table II and training settings).
+- **`corrections/`**: training scripts and scores of Ri-coef and of the staged Q3, and the original drivers that apply
+  the task weighting.
 
 ### Changed
 - _Nothing yet._
 
 ### Fixed
-- _Nothing yet._
+- Documentation of Q1–Q4: they are four network configurations trained on all samples, not models for
+  four stability quadrants.
+- Parameter counts in `docs/architecture.md` and in the model tests.
 
 ---
 

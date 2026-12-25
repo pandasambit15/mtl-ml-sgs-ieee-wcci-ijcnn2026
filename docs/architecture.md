@@ -3,7 +3,7 @@
 ## Overview
 
 The framework implements three neural network **backbone architectures**, each
-available in two **conditioning variants** and four **quadrant configurations**,
+available in two **conditioning variants** and four further **configurations (Q1–Q4)**,
 giving 3 × (2 + 4) = **18 trained model configurations** in total.
 
 ---
@@ -75,7 +75,7 @@ backbone_features → visc_head  → ŷ_visc
 ### Richardson-Number Cascade Conditioning
 
 The Richardson number is predicted **first** and then concatenated to the
-backbone features before the coefficient heads, enforcing a physically
+backbone features before the coefficient and regime heads, enforcing a physically
 motivated information flow.
 
 ```
@@ -89,34 +89,30 @@ The coefficient head input dimension increases by 1 (from 256 to 257).
 
 ---
 
-## Quadrant (Q1–Q4) Configurations
+## Configurations Q1–Q4
 
-Samples are pre-assigned to one of four stability quadrants based on the
-Richardson number and buoyancy flux sign. A separate model is trained per
-quadrant, allowing regime-specific learning without explicit conditioning.
+Each configuration is one network trained on all samples.
 
-| Quadrant | Description                |
-|----------|----------------------------|
-| Q1       | Strongly stable            |
-| Q2       | Weakly stable / near-neutral |
-| Q3       | Weakly unstable            |
-| Q4       | Strongly convective        |
+| Configuration | Coefficient heads receive | Regime head receives | Note |
+|---|---|---|---|
+| Q1 | [backbone; ŷ_Ri] | [backbone; ŷ_Ri] | The Ri-conditioned design, trained a second time |
+| Q2 | [backbone; ŷ_regime] | [backbone; ŷ_Ri] | All parts trained together |
+| Q3 | [backbone; ŷ_regime] | [backbone; ŷ_Ri] | Layers of Q2, different training procedure |
+| Q4 | backbone | (none) | Coefficient heads only |
 
-At inference time, the `Q1Q4UnifiedEngine` routes each sample to its
-corresponding quadrant model.
+ŷ_regime stands for the three class scores before the softmax. See
+[CORRECTIONS.md](../CORRECTIONS.md) for Q1 and for how Q3 was trained.
 
 ---
 
-## Parameter Counts (approximate)
+## Parameter Counts
 
-| Variant              | Parameters |
-|----------------------|-----------|
-| Baseline MLP         | ~560 k    |
-| Ri-conditioned MLP   | ~565 k    |
-| Baseline ResMLP      | ~690 k    |
-| Ri-conditioned ResMLP| ~695 k    |
-| Baseline TabTransformer | ~420 k |
-| Ri-conditioned TabTransformer | ~425 k |
+| Configuration | MLP | ResMLP | TabTransformer |
+|---|---|---|---|
+| Baseline | 441,990 | 674,822 | 936,902 |
+| Ri-conditioned, Q1 | 442,374 | 707,846 | 969,926 |
+| Q2, Q3 | 442,886 | 708,358 | 970,438 |
+| Q4 | 359,426 | 608,514 | 493,762 |
 
-Ri-conditioning adds roughly **5 k parameters** per architecture
-(+1 input neuron × 3 heads × 128 neurons).
+Feeding Ri to three heads adds 384 parameters (one input × 128 neurons × 3 heads). The Baseline ResMLP and TabTransformer are
+smaller by a further 32,640 because their heads have one hidden layer instead of two.

@@ -50,8 +50,7 @@ class TestRiConditionedMLP:
 
         model = RiConditionedMLP(n_features=54)
         n_params = sum(p.numel() for p in model.parameters())
-        # Rough sanity check – should be at least 500k
-        assert n_params > 500_000, f"Suspiciously few parameters: {n_params}"
+        assert n_params == 442_374, f"Unexpected number of parameters: {n_params}"
 
 
 class TestRiConditionedResMLP:

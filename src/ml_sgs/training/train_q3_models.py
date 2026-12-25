@@ -9,6 +9,9 @@ Training: Three-stage curriculum learning
   - Stage 2: Freeze Ri, train Regime head
   - Stage 3: Freeze Ri+Regime, train coefficient heads
 
+Note: the published Q3 networks were not trained in these three stages.
+      See CORRECTIONS.md.
+
 Q3 Hypothesis: Sequential training reduces error cascading and allows each
                component to learn optimal representations before adding
                downstream dependencies.

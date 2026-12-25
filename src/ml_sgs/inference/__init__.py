@@ -7,7 +7,7 @@ Unified and physics-constrained inference engines.
 Classes
 -------
 UnifiedInferenceEngine          – Single interface for baseline, Ri, and Q1-Q4 models
-Q1Q4UnifiedEngine               – Quadrant-conditioned inference with regime routing
+Q1Q4UnifiedEngine               – Inference for the Q1-Q4 configurations
 ConstrainedInferenceEngine      – Post-hoc physical constraint enforcement (Ri-based)
 """
 

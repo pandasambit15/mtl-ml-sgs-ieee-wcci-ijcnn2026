@@ -47,9 +47,9 @@ python -m ml_sgs.training.train_ri_conditioned \
     --epochs 200
 ```
 
-### Q1–Q4 Quadrant Models
+### Q1–Q4 Configurations
 
-Train each quadrant model separately (they can be run in parallel):
+Train each configuration separately (they can be run in parallel):
 
 ```bash
 for q in 1 2 3 4; do

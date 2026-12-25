@@ -1,0 +1,16 @@
+# Settings of every training in the paper and in this folder.
+paths:
+  data_dir: /path/to/extracted_training_data   # features.npy, visc_coeff.npy, diff_coeff.npy, richardson.npy, regime.npy
+  scaler_dir: /path/to/extracted_training_data # feature_scaler.pkl, visc_scaler.pkl, diff_scaler.pkl, richardson_scaler.pkl
+training:
+  epochs: 300
+  learning_rate: 0.001          # halved after 10 epochs without a lower validation loss
+  weight_decay: 0.00001
+  weight_learning_rate: 0.025   # Adam, for the learned task weights
+  batch_size: 8192
+  early_stopping_patience: 20
+  gradnorm_alpha: 1.5
+  dwa_temperature: 2.0
+  stage1_epochs: 50             # train_q3_staged.py only
+  stage2_epochs: 50
+  stage3_epochs: 200
