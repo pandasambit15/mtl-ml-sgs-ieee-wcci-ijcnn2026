@@ -6,7 +6,7 @@ This folder holds the two designs of the IJCNN 2026 paper that had not been trai
 | Name here | Design in the paper | What it is | Trained for |
 |---|---|---|---|
 | Ri-coef | Ri-Cond | Predicted Ri fed to the viscosity and diffusivity heads only | MLP, ResMLP and TabTransformer; uncertainty, manual and DWA weighting |
-| Q3-staged | Q3 | Layers of Q2, trained in three stages with a backbone that learns throughout | MLP with uncertainty weighting |
+| Q3-staged | Q3 | Layers of Q2, trained in three stages with a backbone that learns throughout | MLP, ResMLP and TabTransformer; uncertainty weighting |
 
 Every combination has three trainings (seeds 42, 123 and 456), with the data, split and settings of the paper's networks. The networks
 that the paper calls Q1 already feed Ri to every head, as the paper says, so they are unchanged.
@@ -40,9 +40,18 @@ Test-split R² of Ri-coef in the form of Table II of the paper (last epoch, mean
 | TabTransformer | Uncertainty | 0.822 ± 0.003 | 0.818 ± 0.004 | 0.981 ± 0.003 |
 | TabTransformer | DWA | 0.270 ± 0.027 | 0.261 ± 0.025 | 0.805 ± 0.234 |
 
-The Q3-staged MLP with uncertainty weighting has 0.776 ± 0.005 (viscosity), 0.774 ± 0.007 (diffusivity) and 0.850 ± 0.098 (Ri).
+Q3-staged with uncertainty weighting, in the same form:
 
-`results/full_domain_scores.csv` and `results/test_split_scores.csv` hold every network, for both coefficients, all and active points, and both
+| Backbone | Viscosity | Diffusivity | Ri |
+|---|---|---|---|
+| MLP | 0.776 ± 0.005 | 0.774 ± 0.007 | 0.850 ± 0.098 |
+| ResMLP | 0.769 ± 0.009 | 0.766 ± 0.010 | 0.974 ± 0.001 |
+| TabTransformer | 0.775 ± 0.004 | 0.776 ± 0.008 | 0.508 ± 0.023 |
+
+The full-domain scores of Q3-staged with the ResMLP and the TabTransformer, beside those of Q2 and of the paper's Q3, are in Section 2 of
+[CORRECTIONS.md](../CORRECTIONS.md).
+
+`results/full_domain_scores.csv` and `results/test_split_scores.csv` hold every network of these tables, for both coefficients, all and active points, and both
 sets of weights (lowest validation loss and last epoch). Active points are those with a coefficient above 10⁻¹⁰ m² s⁻¹.
 
 ## Training
@@ -54,6 +63,8 @@ cd corrections
 python train_ricoef.py --config config.yaml --architecture MLP --methods Uncertainty --seeds 42 123 456 --output_dir runs/ricoef
 python train_q3_staged.py --config config.yaml --seed 42 --select coef --out runs/q3_staged_42
 ```
+
+Both scripts take `--architecture` with `MLP`, `ResMLP` or `TabTransformer`; `train_q3_staged.py` uses `MLP` unless told otherwise.
 
 ## Files
 

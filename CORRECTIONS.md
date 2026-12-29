@@ -8,6 +8,9 @@ These corrections apply to:
 
 and to the archive of its data and models, [doi:10.5281/zenodo.19487076](https://doi.org/10.5281/zenodo.19487076).
 
+Published on 25 December 2026. Updated on 29 December 2026: the staged Q3 has now been trained with the ResMLP and the TabTransformer too
+(Section 2).
+
 **In short**
 
 - **Q1 is not a separate design.** It is a second training of the Ri-conditioned design. The difference between the
@@ -17,7 +20,8 @@ and to the archive of its data and models, [doi:10.5281/zenodo.19487076](https:/
 - **Several training settings are misreported** (Section 4 below).
 - **The scores themselves stand.** What changes is the description of the networks behind them, and the conclusions
   that the paper drew from comparing Ri-Cond, Q1 and Q3.
-- **Both designs have since been trained** with the connections (Ri-Cond) and the sequence (Q3) that the paper describes.
+- **Both designs have since been trained** with the connections (Ri-Cond) and the sequence (Q3) that the paper describes,
+  for all three architectures.
   The code and the scores are in [`corrections/`](corrections/README.md).
 
 ## 1. Q1 and the Ri-conditioned design are the same network
@@ -96,15 +100,35 @@ it once, before the first epoch.
   They are not evidence that staged training needs learned task weights.
 - In Table II, the Q3 rows compare two training procedures as well as different task weightings.
 
-**A cascade trained in stages.** We have since trained the Q3 MLP with uncertainty weighting in the three stages that
-the paper describes, with a backbone that learns throughout (50, 50 and 200 epochs, three seeds). It scores lower than
-Q2 at every seed, and on RCE also lower than the Q3 networks of the paper:
+**A cascade trained in stages.** We have since trained the Q3 design with uncertainty weighting in the three stages that
+the paper describes, with a backbone that learns throughout (50, 50 and 200 epochs, three seeds), for all three
+architectures:
 
 | Viscosity R², seeds 42 / 123 / 456 | RCE, full domain | ARM, active turbulence |
 |---|---|---|
+| **MLP** | | |
 | Q2, trained jointly | 0.766 / 0.772 / 0.772 | 0.513 / 0.044 / 0.504 |
 | Q3, as trained for the paper | 0.809 / 0.808 / 0.811 | -0.381 / -1.586 / 0.308 |
 | Q3, trained in stages | 0.742 / 0.740 / 0.738 | -0.399 / -1.623 / -0.213 |
+| **ResMLP** | | |
+| Q2, trained jointly | 0.761 / 0.760 / 0.764 | -17.520 / -29.134 / -10.106 |
+| Q3, as trained for the paper | 0.777 / 0.777 / 0.786 | -6.835 / -2.851 / -3.221 |
+| Q3, trained in stages | 0.687 / 0.689 / 0.673 | -0.768 / -0.732 / -6.240 |
+| **TabTransformer** | | |
+| Q2, trained jointly | 0.660 / 0.653 / 0.692 | 0.355 / 0.252 / 0.394 |
+| Q3, as trained for the paper | 0.609 / 0.652 / 0.660 | 0.232 / 0.021 / -1.387 |
+| Q3, trained in stages | 0.695 / 0.699 / 0.690 | 0.238 / 0.270 / -0.192 |
+
+The staged networks were compared with Q2 by a rule fixed before the training: a difference counts only if all three
+networks of one kind lie above, or all three below, those of the other, with both sets of weights (lowest validation
+loss and last epoch).
+
+- **RCE:** the staged MLPs and ResMLPs score lower than Q2. For the TabTransformer no difference is detectable.
+- **ARM, active turbulence:** the staged MLPs score lower than Q2. For the TabTransformer no difference is detectable.
+  The staged ResMLPs are less far off than Q2, but every ResMLP score is below zero, so none of these networks is usable
+  there.
+- Training in stages therefore brought no usable gain with any architecture. The staged ResMLPs were still improving when
+  their last stage ended, so longer training could reduce their difference on RCE.
 
 ## 3. Table II: the row "Baseline/Ri"
 
